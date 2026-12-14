@@ -1,4 +1,4 @@
-- Game names are matched whatever their capitals, so a different spelling can't turn a feature off.
+- Feature checks by game name no longer depend on the name's capitals.
 - The mining laser now stops properly when the plugin is reloaded, instead of being left running
 - Fixed possible crashes from reading or changing game objects that were being destroyed
 - Less stutter on large bases with a drone volume turned down, and while the boost key follows Sprint
