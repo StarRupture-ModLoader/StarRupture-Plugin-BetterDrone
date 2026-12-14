@@ -847,7 +847,7 @@ namespace
                     continue;
 
                 SDK::UCommonActivatableWidgetContainerBase* stack = layers[l].Value();
-                if (stack && layers[l].Key().TagName.ToString() == tag)
+                if (stack && _stricmp(layers[l].Key().TagName.ToString().c_str(), tag) == 0)
                     return stack;
             }
         }

@@ -1,5 +1,6 @@
 #include "drone_key_vk.h"
 #include <windows.h>
+#include <cctype>
 #include <cstdio>
 #include <cstring>
 
@@ -8,8 +9,9 @@ int KeyNameToVk(const char* name)
     if (!name || !name[0])
         return 0;
 
-    if (name[1] == '\0' && name[0] >= 'A' && name[0] <= 'Z')
-        return name[0];
+    const int letter = std::toupper(static_cast<unsigned char>(name[0]));
+    if (name[1] == '\0' && letter >= 'A' && letter <= 'Z')
+        return letter;
 
     static constexpr struct { const char* name; int vk; } kTable[] = {
         { "Zero", '0' }, { "One", '1' }, { "Two", '2' }, { "Three", '3' }, { "Four", '4' },
@@ -27,7 +29,7 @@ int KeyNameToVk(const char* name)
     };
 
     for (const auto& entry : kTable)
-        if (std::strcmp(name, entry.name) == 0)
+        if (_stricmp(name, entry.name) == 0)
             return entry.vk;
 
     return 0;

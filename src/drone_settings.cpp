@@ -173,7 +173,7 @@ namespace
         ResetDroneFloorGuard();
         ResetDroneBodyAnchor();
 
-        if (worldName && std::strcmp(worldName, "ChimeraMain") == 0)
+        if (worldName && _stricmp(worldName, "ChimeraMain") == 0)
             g_inGameSession = false;
     }
 }
@@ -195,7 +195,7 @@ void InitGameSessionTracking(IPluginSelf* self)
     try
     {
         SDK::UWorld* world = PluginSdkRuntime::GetWorld();
-        if (world && world->GetName() == "ChimeraMain")
+        if (world && _stricmp(world->GetName().c_str(), "ChimeraMain") == 0)
             g_inGameSession = true;
     }
     catch (...) {}
@@ -367,7 +367,7 @@ namespace
         g_plate.mesh.Set(mesh);
         g_plate.original     = original;
         g_plate.profile      = mesh->GetCollisionProfileName();
-        g_plate.namedProfile = g_plate.profile.ToString() != "Custom";
+        g_plate.namedProfile = _stricmp(g_plate.profile.ToString().c_str(), "Custom") != 0;
         mesh->SetCollisionEnabled(target);
     }
 
