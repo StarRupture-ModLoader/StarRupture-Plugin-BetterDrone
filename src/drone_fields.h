@@ -244,6 +244,8 @@ namespace DroneFields
 	// Blueprint (_C) members have no offset in the Game-SDK: found by name on
 	// first use. A member that is not there leaves its feature off.
 	inline PluginLazyField<SDK::UStaticMeshComponent*> DroneMesh{ "SM_BuidingDrone" };
+	// The character's spoken lines all play through this one component.
+	inline PluginLazyField<SDK::UAudioComponent*>      DialogueAudio{ "AudioComponentDialogue" };
 	inline PluginLazyField<SDK::FGameplayTag>          OverheatTag{ "OverheatTag" };
 	inline PluginLazyField<double>                     SingleStackDuration{ "SingleStackDuration" };
 	inline PluginLazyField<float>                      DefaultStartDelay{ "DefaultStartDelayDuration" };
@@ -434,10 +436,10 @@ namespace DroneFields
 			PluginMap::KeysOf(IdleSound, MovementSound, RotationSound, StateAudioComponents),
 			{} };
 
-		// The id is the one hosts already know for hearing the body from the drone.
-		inline PluginMap::Feature BodyEars{ "announcer-audio", "Hear from your body while the drone is out",
+		// The id is the one hosts already know for this.
+		inline PluginMap::Feature VoicePrompts{ "announcer-audio", "Hear voice prompts while the drone is out",
 			PluginMap::KeysOf(Status, IsDead),
-			{ "Drone.Hear From Your Body In Drone Mode" } };
+			{ "Drone.Hear Voice Prompts In Drone Mode" } };
 
 		// The floor guard holds the body while the drone is out, and the body
 		// anchor keeps the area around it loaded. The camera is the floor
@@ -450,7 +452,7 @@ namespace DroneFields
 		inline bool Declare(IPluginSelf* self, IPluginHookScanner* scanner)
 		{
 			return PluginMap::DeclareFeatures(scanner, self, MiningLaser, MapReveal, MapMarker, MapFollow, Limits, SprintKey,
-				BodyEars,
+				VoicePrompts,
 				AlwaysAllow, WaveShelter, Interaction, HoldTakeAll, HotbarPage, HotbarSelect, MapOpen, BuildMenu, PlacementCancel, EscPause, Speedometer, SpeedometerHeight, Audio, BodyArea);
 		}
 	}

@@ -13,8 +13,8 @@ namespace DroneAudio
     void Initialize();
     void Shutdown();
 
-    // Gives the listener back and drops every cached component. Call when a
-    // world ends, since nothing found in it outlives it.
+    // Puts the dialogue component back and drops every cached component. Call
+    // when a world ends, since nothing found in it outlives it.
     void OnWorldEnd();
 
     // Puts every drone and station sound back to the game's own volume and
@@ -29,16 +29,16 @@ namespace DroneAudio
     // re-reading the config file. Requests the next tick apply it.
     void SetVolume(const char* key, float value);
 
-    // While the drone is out, the audio listener sits on the parked body, so
-    // the system voice and the base are heard as if standing there, and the
-    // sounds around the drone are not. Game thread, once per tick.
-    void TickBodyEars();
+    // While the drone is out, the character's spoken lines (rupture warnings,
+    // hunger and other status lines) play at full volume however far away the
+    // character is. Game thread, once per tick, also while the feature is off:
+    // it puts things back.
+    void TickVoice();
 
-    // "Hear From Your Body In Drone Mode", as the loader reports it. Any thread.
-    void SetBodyEarsEnabled(bool enabled);
+    // "Hear Voice Prompts In Drone Mode", as the loader reports it. Any thread.
+    void SetVoiceEnabled(bool enabled);
 
-    // Gives the listener back to the game at once, if it was moved. Game
-    // thread only. Shutdown version: off the game thread it only warns.
-    void ReleaseBodyEars();
-    void ShutdownBodyEars();
+    // Puts the character's dialogue back at once. Off the game thread it only
+    // warns.
+    void ShutdownVoice();
 }

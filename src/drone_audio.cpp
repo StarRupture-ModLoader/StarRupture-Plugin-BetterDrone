@@ -231,12 +231,102 @@ namespace DroneAudio
                 g_vol[v].store(DroneConfig::Config::ReadPanel(DroneConfig::AudioVolumeId(v)), std::memory_order_relaxed);
         }
 
-        // The listener override this file set, so it is cleared once and only
-        // on the controller that still carries it. Game thread only.
-        std::atomic<bool> g_earsEnabled{ true };
-        ObjectRef<SDK::APlayerController> g_earsController;
-        ObjectRef<SDK::USceneComponent>   g_earsRoot;
-        bool g_earsSet = false;
+        // "Hear Voice Prompts In Drone Mode".
+        std::atomic<bool> g_voiceEnabled{ true };
+
+        // The character's dialogue component while it plays without
+        // attenuation, and what to put back. Game thread only.
+        ObjectRef<SDK::ACrCharacterPlayerBase> g_voiceCharacter;
+        ObjectRef<SDK::UAudioComponent>        g_voiceComponent;
+        ObjectRef<SDK::USoundAttenuation>      g_voiceAttenuation;  // the game component's own
+        bool g_voiceHeld = false;
+        bool g_voiceOurs = false;  // the component was made here, not by the game
+        bool g_voicePlaying = false;
+        bool g_voiceWarnedMissing = false;
+
+        // WhenQuiet lets a line on our own component finish first. Unload
+        // can't wait, so it leaves a playing component of ours behind.
+        enum class Release { WhenQuiet, Now, Unload };
+
+        // The character's variable for that component, or null when this build
+        // has none.
+        SDK::UAudioComponent** DialogueSlot(SDK::ACrCharacterPlayerBase* character)
+        {
+            return DroneFields::DialogueAudio.In(DroneFields::ObjectProperties(), character);
+        }
+
+        void ForgetVoice()
+        {
+            g_voiceCharacter.Reset();
+            g_voiceComponent.Reset();
+            g_voiceAttenuation.Reset();
+            g_voiceHeld = false;
+            g_voiceOurs = false;
+            g_voicePlaying = false;
+        }
+
+        void ReleaseVoice(Release how)
+        {
+            if (!g_voiceHeld)
+                return;
+
+            // With the character or the component gone there is nothing left
+            // to put back.
+            SDK::ACrCharacterPlayerBase* character = g_voiceCharacter.Get();
+            SDK::UAudioComponent* audio = g_voiceComponent.Get();
+            if (character && audio)
+            {
+                if (g_voiceOurs)
+                {
+                    if (how != Release::Now && audio->IsPlaying())
+                    {
+                        if (how == Release::WhenQuiet)
+                            return;
+                        LOG_INFO("DroneAudio: a voice prompt is playing at unload, so your lines stay at full volume until you leave the world");
+                        ForgetVoice();
+                        return;
+                    }
+                    SDK::UAudioComponent** slot = DialogueSlot(character);
+                    if (slot && *slot == audio)
+                        *slot = nullptr;
+                    audio->K2_DestroyComponent(character);
+                }
+                else if (!audio->AttenuationSettings)
+                {
+                    audio->AttenuationSettings = g_voiceAttenuation.Get();
+                }
+                LOG_INFO("DroneAudio: voice prompts play as the game sets them again");
+            }
+            ForgetVoice();
+        }
+
+        // A line already running was started with the game's attenuation, so
+        // the live sound is told to drop it too. AdjustAttenuation turns the
+        // component's override on, which is put back.
+        void FlattenRunningLine(SDK::UAudioComponent* audio, const SDK::USoundAttenuation* asset)
+        {
+            SDK::FSoundAttenuationSettings flat = asset->Attenuation;
+            flat.bAttenuate        = false;
+            flat.bSpatialize       = false;
+            flat.bAttenuateWithLPF = false;
+            flat.bEnableOcclusion  = false;
+
+            const bool wasOverriding = audio->bOverrideAttenuation;
+            audio->AdjustAttenuation(flat);
+            audio->bOverrideAttenuation = wasOverriding;
+        }
+
+        // The game makes the dialogue component on a character's first line.
+        // Making it here first means that line has no attenuation either.
+        SDK::UAudioComponent* CreateDialogueAudio(SDK::ACrCharacterPlayerBase* character)
+        {
+            SDK::FTransform identity{};
+            identity.Rotation.W = 1.0;
+            identity.Scale3D    = SDK::FVector{ 1.0, 1.0, 1.0 };
+
+            return static_cast<SDK::UAudioComponent*>(
+                character->AddComponentByClass(SDK::UAudioComponent::StaticClass(), false, identity, false));
+        }
     }
 
     void Initialize()
@@ -269,7 +359,7 @@ namespace DroneAudio
 
     void OnWorldEnd()
     {
-        ReleaseBodyEars();
+        ReleaseVoice(Release::Now);
         DropCaches();
     }
 
@@ -356,62 +446,84 @@ namespace DroneAudio
         }
     }
 
-    void SetBodyEarsEnabled(bool enabled)
+    void SetVoiceEnabled(bool enabled)
     {
-        g_earsEnabled.store(enabled, std::memory_order_relaxed);
+        g_voiceEnabled.store(enabled, std::memory_order_relaxed);
     }
 
-    // The engine keeps only a weak pointer to the component. If that dies
-    // with the override still on, the zero offset is used as a world
-    // position, so the override is always cleared explicitly.
-    void ReleaseBodyEars()
+    void TickVoice()
     {
-        if (!g_earsSet)
-            return;
-
-        // A controller that is gone took its override with it.
-        if (SDK::APlayerController* controller = g_earsController.Get())
-            controller->ClearAudioListenerOverride();
-        LOG_INFO("DroneAudio: you hear from the game's own listener again");
-
-        g_earsController.Reset();
-        g_earsRoot.Reset();
-        g_earsSet = false;
-    }
-
-    void TickBodyEars()
-    {
-        SDK::APlayerController* controller = LocalPlayerController();
         SDK::ACrCharacterPlayerBase* character = LocalPlayerCharacter();
-        SDK::USceneComponent* root = nullptr;
-        if (g_earsEnabled.load(std::memory_order_relaxed) && controller && character &&
-            !DroneFields::Dead(character) && DroneFields::InDrone(character))
+        if (!DroneFields::Features::VoicePrompts.On() || !g_voiceEnabled.load(std::memory_order_relaxed) ||
+            !character || DroneFields::Dead(character) || !DroneFields::InDrone(character))
         {
-            root = character->K2_GetRootComponent();
+            ReleaseVoice(Release::WhenQuiet);
+            return;
         }
 
-        if (g_earsSet && (!root || g_earsController.Get() != controller || g_earsRoot.Get() != root))
-            ReleaseBodyEars();
-
-        if (!root || g_earsSet)
+        SDK::UAudioComponent** slot = DialogueSlot(character);
+        if (!slot)
+        {
+            if (!g_voiceWarnedMissing)
+                LOG_WARN("DroneAudio: the character has no AudioComponentDialogue, so voice prompts play as the game sets them");
+            g_voiceWarnedMissing = true;
             return;
+        }
 
-        controller->SetAudioListenerOverride(root, SDK::FVector{}, SDK::FRotator{});
-        g_earsController.Set(controller);
-        g_earsRoot.Set(root);
-        g_earsSet = true;
-        LOG_INFO("DroneAudio: you hear from your body while the drone is out");
+        SDK::UAudioComponent* audio = *slot;
+        if (IsDead(audio))
+            audio = nullptr;
+
+        // Another component means another character, or one the game replaced.
+        if (!audio || audio != g_voiceComponent.Get())
+        {
+            ReleaseVoice(Release::Now);
+
+            const bool create = !audio;
+            if (create)
+            {
+                audio = CreateDialogueAudio(character);
+                if (!audio)
+                    return;
+                *slot = audio;
+            }
+
+            g_voiceCharacter.Set(character);
+            g_voiceComponent.Set(audio);
+            g_voiceOurs = create;
+            g_voiceHeld = true;
+            LOG_INFO("DroneAudio: voice prompts play at full volume while the drone is out (%s component)",
+                create ? "own" : "game");
+        }
+
+        // The waves carry no attenuation of their own, so none on the
+        // component means no falloff, panning or occlusion.
+        if (SDK::USoundAttenuation* asset = audio->AttenuationSettings)
+        {
+            g_voiceAttenuation.Set(asset);
+            audio->AttenuationSettings = nullptr;
+            if (audio->IsPlaying())
+                FlattenRunningLine(audio, asset);
+        }
+
+        const bool playing = audio->IsPlaying();
+        if (playing && !g_voicePlaying)
+        {
+            SDK::AActor* drone = DroneFields::ValueOr(DroneFields::BuildingDrone, character);
+            LOG_INFO("DroneAudio: voice prompt %s playing, body %.0f m from the drone, no falloff",
+                audio->Sound ? audio->Sound->GetName().c_str() : "(none)",
+                drone ? character->GetDistanceTo(drone) / 100.0f : 0.0f);
+        }
+        g_voicePlaying = playing;
     }
 
-    void ShutdownBodyEars()
+    void ShutdownVoice()
     {
         if (OnGameThread())
-            ReleaseBodyEars();
-        else if (g_earsSet)
-            LOG_WARN("DroneAudio: shut down off the game thread while you hear from your body; that stays until you leave the world");
+            ReleaseVoice(Release::Unload);
+        else if (g_voiceHeld)
+            LOG_WARN("DroneAudio: shut down off the game thread with voice prompts at full volume; that stays until you leave the world");
 
-        g_earsController.Reset();
-        g_earsRoot.Reset();
-        g_earsSet = false;
+        ForgetVoice();
     }
 }

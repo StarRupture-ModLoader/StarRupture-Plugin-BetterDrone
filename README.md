@@ -111,9 +111,9 @@ The game loads the world around the view, and in the drone the view is the drone
 
 Cost: memory and some actor ticks for that area, about what standing there costs. It adds no GPU time, since that area is beyond the drone's view. Turn it off with `Keep Area Around Body Loaded` if you would rather not pay for it.
 
-### Hear from your body in the drone <sup>[✦](#msantoro12)</sup>
+### Hear your voice prompts in the drone <sup>[✦](#msantoro12)</sup>
 
-While the drone is out, you hear from where your character stands, not from the drone: rupture warnings, the system voice and the sounds of your base. The sounds around the drone, its own hum and mining laser included, go quiet as it flies away. You get the normal hearing back when the drone is recalled. In multiplayer it changes only what you hear. On by default; turn off `Hear From Your Body In Drone Mode` to hear from the drone as the stock game does.
+While the drone is out, you hear your character's spoken lines, such as rupture warnings, hunger and other status lines, at normal volume however far you fly. All other sounds are heard from the drone, and in multiplayer other players sound as before. On by default; turn off `Hear Voice Prompts In Drone Mode` to have those lines fade with distance as in the stock game.
 
 ### Wave shelter <sup>[✦](#msantoro12)</sup>
 
@@ -130,7 +130,7 @@ Config is stored in `Plugins\config\BetterDrone.ini` and is generated on first l
 | Section | Key | Default | Description |
 |---|---|---|---|
 | `[Drone]` | `Always Allow Drone` | `false` | Drone allowed where blocked |
-| `[Drone]` | `Hear From Your Body In Drone Mode` | `true` | Hear from your character instead of the drone while the drone is out |
+| `[Drone]` | `Hear Voice Prompts In Drone Mode` | `true` | Your character's spoken lines at normal volume however far the drone is |
 | `[Drone]` | `Keep Area Around Body Loaded` | `true` | Keeps the ground around your parked character loaded while the drone is out |
 | `[Drone]` | `Body Area Radius` | `40` | Metres kept loaded (20 to 200); 40 is the stock drone range |
 | `[Interaction]` | `Interact In Drone Mode` | `true` | Interact from the drone |
