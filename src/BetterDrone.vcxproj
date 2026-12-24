@@ -106,6 +106,7 @@
     <ClCompile Include="dllmain.cpp" />
     <ClCompile Include="drone_audio.cpp" />
     <ClCompile Include="drone_body_anchor.cpp" />
+    <ClCompile Include="drone_body_sound.cpp" />
     <ClCompile Include="drone_config.cpp" />
     <ClCompile Include="drone_enemy_ears.cpp" />
     <ClCompile Include="drone_esc_pause.cpp" />
@@ -142,6 +143,7 @@
     <ClInclude Include="drone_config.h" />
     <ClInclude Include="drone_fields.h" />
     <ClInclude Include="drone_body_anchor.h" />
+    <ClInclude Include="drone_body_sound.h" />
     <ClInclude Include="drone_enemy_ears.h" />
     <ClInclude Include="drone_esc_pause.h" />
     <ClInclude Include="drone_floor_guard.h" />

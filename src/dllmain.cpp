@@ -4,6 +4,7 @@
 #include "drone_interact.h"
 #include "drone_wave_patch.h"
 #include "drone_audio.h"
+#include "drone_body_sound.h"
 #include "drone_enemy_ears.h"
 #include "drone_esc_pause.h"
 #include "drone_body_anchor.h"
@@ -120,6 +121,7 @@ static void OnEngineTick(float deltaSeconds)
     if (DroneFields::Features::Audio.On())
         DroneAudio::Tick(deltaSeconds);
     DroneAudio::TickVoice();
+    TickBodySound();
     TickDroneEnemyEars();
     if (DroneFields::Features::MiningLaser.On())
         TickDroneLaser(deltaSeconds);

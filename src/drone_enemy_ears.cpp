@@ -1,7 +1,6 @@
 #include "drone_enemy_ears.h"
+#include "drone_body_sound.h"
 #include "drone_fields.h"
-#include "drone_interact.h"
-#include "named_object.h"
 #include "plugin_helpers.h"
 #include <Chimera_classes.hpp>
 #include <Engine_classes.hpp>
@@ -57,15 +56,6 @@ namespace
     // The drone is out and the option applies. Written by the tick.
     std::atomic<bool> g_active{ false };
 
-    // The copies count against this limit (64 at once) in place of the cue's
-    // own. A cue allows only a few at once, which the copies would share with
-    // the game's unheard playback. Looked up by the tick.
-    NamedObject g_copyLimit{ "Default_SC", "/Game/Chimera/AudioSettings/Concurrency/Default_SC.Default_SC" };
-
-    // Game thread only: written by the tick, read by the detour.
-    SDK::FVector g_body{};
-    SDK::FVector g_drone{};
-
     // When the last kMaxSounds sounds were started; g_nextSound is the oldest.
     std::chrono::steady_clock::time_point g_soundTimes[kMaxSounds];
     int g_nextSound = 0;
@@ -80,8 +70,8 @@ namespace
         if (!at)
             return;
 
-        const double fromBody = at->GetDistanceTo(g_body);
-        const double fromDrone = at->GetDistanceTo(g_drone);
+        const double fromBody = at->GetDistanceTo(BodyPosition());
+        const double fromDrone = at->GetDistanceTo(DronePosition());
         if (fromBody > kBodyRangeCm || fromDrone <= kStockRangeCm)
             return;
 
@@ -89,18 +79,8 @@ namespace
         if (now - g_soundTimes[g_nextSound] < kSoundWindow)
             return;
 
-        SDK::UWorld* world = PluginSdkRuntime::GetWorld();
-        if (!world)
+        if (!PlayAtBody(cue, VolumeByDistance(fromBody, kFullVolumeCm, kBodyRangeCm, 1.0, kFarVolume)))
             return;
-
-        float volume = 1.0f;
-        if (fromBody > kFullVolumeCm)
-            volume = static_cast<float>(1.0 - (1.0 - kFarVolume) *
-                (fromBody - kFullVolumeCm) / (kBodyRangeCm - kFullVolumeCm));
-
-        // Null while the limit is not found: the cue's own then applies.
-        SDK::UGameplayStatics::PlaySound2D(world, cue, volume, 1.0f, 0.0f,
-            static_cast<SDK::USoundConcurrency*>(g_copyLimit.ref.Get()), nullptr, false);
 
         g_soundTimes[g_nextSound] = now;
         g_nextSound = (g_nextSound + 1) % kMaxSounds;
@@ -173,29 +153,8 @@ void SetDroneEnemyEarsEnabled(bool enabled)
 
 void TickDroneEnemyEars()
 {
-    SDK::ACrCharacterPlayerBase* character = LocalPlayerCharacter();
-    SDK::UCameraComponent* camera = nullptr;
-    if (g_hookPlayOneShot && g_enabled.load(std::memory_order_relaxed) && DroneFields::Features::EnemyEars.On() &&
-        character && !DroneFields::Dead(character) && DroneFields::InDrone(character))
-        camera = DroneFields::ValueOr(DroneFields::DroneCamera, character);
-
-    if (!camera)
-    {
-        SetActive(false);
-        return;
-    }
-
-    g_body = character->K2_GetActorLocation();
-    g_drone = camera->K2_GetComponentLocation();
-    g_copyLimit.Resolve(SDK::USoundConcurrency::StaticClass());
-
-    // The SDK looks a function up on its first call. A call with no sound does
-    // that here, so it does not happen in the middle of a fight.
-    if (!g_active.load(std::memory_order_relaxed))
-        SDK::UGameplayStatics::PlaySound2D(PluginSdkRuntime::GetWorld(), nullptr, 1.0f, 1.0f, 0.0f,
-            nullptr, nullptr, false);
-
-    SetActive(true);
+    SetActive(g_hookPlayOneShot && g_enabled.load(std::memory_order_relaxed) &&
+        DroneFields::Features::EnemyEars.On() && BodySoundActive());
 }
 
 void ShutdownDroneEnemyEars(IPluginSelf* self)
