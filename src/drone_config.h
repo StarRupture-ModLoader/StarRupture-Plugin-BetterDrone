@@ -40,6 +40,7 @@ namespace DroneConfig
         static float ReadBodyAreaRadius();   // metres
         static bool ReadHearVoicePrompts();
         static bool ReadHearEnemies();
+        static bool ReadHearTurrets();
         static bool ReadInteractInDroneMode();
         static void ReadInteractKey(char* outBuffer, int bufferSize);
         static bool ReadMapInDroneMode();

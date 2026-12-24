@@ -6,6 +6,7 @@
 #include "drone_audio.h"
 #include "drone_body_sound.h"
 #include "drone_enemy_ears.h"
+#include "drone_turret_ears.h"
 #include "drone_esc_pause.h"
 #include "drone_body_anchor.h"
 #include "drone_floor_guard.h"
@@ -123,6 +124,7 @@ static void OnEngineTick(float deltaSeconds)
     DroneAudio::TickVoice();
     TickBodySound();
     TickDroneEnemyEars();
+    TickDroneTurretEars();
     if (DroneFields::Features::MiningLaser.On())
         TickDroneLaser(deltaSeconds);
     TickDroneMenuClose();
@@ -187,6 +189,9 @@ static void OnConfigChanged(const char* section, const char* key, const char* ne
     if (strcmp(section, "Drone") == 0 && strcmp(key, "Hear Enemies Near Your Body In Drone Mode") == 0)
         SetDroneEnemyEarsEnabled(newValue && (strcmp(newValue, "1") == 0 || _stricmp(newValue, "true") == 0));
 
+    if (strcmp(section, "Drone") == 0 && strcmp(key, "Hear Turrets Near Your Body In Drone Mode") == 0)
+        SetDroneTurretEarsEnabled(newValue && (strcmp(newValue, "1") == 0 || _stricmp(newValue, "true") == 0));
+
     if (strcmp(section, "Drone") == 0 && strcmp(key, "Body Area Radius") == 0 && newValue)
         SetDroneBodyAnchorRadiusMeters(static_cast<float>(atof(newValue)));
 
@@ -219,6 +224,7 @@ extern "C" __declspec(dllexport) void OnPluginLoadHooks(IPluginSelf* self, IPlug
     ResolveDroneEscPause(self, scanner);
     ResolveDroneLaser(self, scanner);
     ResolveDroneEnemyEars(self, scanner);
+    ResolveDroneTurretEars(self, scanner);
     DroneFields::Resolve(self, scanner);
     DroneFields::ResolveHotbarSizes(self, scanner);
 }
@@ -244,6 +250,8 @@ extern "C" __declspec(dllexport) bool PluginInit(IPluginSelf* self)
     DroneAudio::Initialize();
     SetDroneEnemyEarsEnabled(DroneConfig::Config::ReadHearEnemies());
     InitDroneEnemyEars(self);
+    SetDroneTurretEarsEnabled(DroneConfig::Config::ReadHearTurrets());
+    InitDroneTurretEars(self);
     InitGameSessionTracking(self);
     InitDroneLaser(self);
     InitDroneUI(self);
@@ -288,6 +296,7 @@ extern "C" __declspec(dllexport) void PluginShutdown()
     ShutdownDroneBuildMenu();
     ShutdownDroneEscPause(g_self);
     ShutdownDroneEnemyEars(g_self);
+    ShutdownDroneTurretEars(g_self);
     ShutdownWavePatch();
     DroneAudio::Shutdown();
     DroneAudio::ShutdownVoice();

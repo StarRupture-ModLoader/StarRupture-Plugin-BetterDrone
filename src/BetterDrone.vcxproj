@@ -117,6 +117,7 @@
     <ClCompile Include="drone_key_vk.cpp" />
     <ClCompile Include="drone_settings.cpp" />
     <ClCompile Include="drone_sprint_key.cpp" />
+    <ClCompile Include="drone_turret_ears.cpp" />
     <ClCompile Include="drone_ui.cpp" />
     <ClCompile Include="drone_wave_patch.cpp" />
     <ClCompile Include="drone_map_marker.cpp" />
@@ -153,6 +154,7 @@
     <ClInclude Include="drone_key_vk.h" />
     <ClInclude Include="drone_settings.h" />
     <ClInclude Include="drone_sprint_key.h" />
+    <ClInclude Include="drone_turret_ears.h" />
     <ClInclude Include="drone_ui.h" />
     <ClInclude Include="drone_wave_patch.h" />
     <ClInclude Include="drone_map_marker.h" />

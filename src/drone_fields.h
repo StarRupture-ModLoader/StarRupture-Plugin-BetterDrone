@@ -120,6 +120,15 @@ namespace DroneFields
 	inline auto TransformTranslation = PluginField<SDK::FVector>{ { "FTransform::Translation",
 		"FTransform", "Translation", PLUGIN_FIELD_NATIVE, sizeof(SDK::FVector), 0x20 } };
 
+	// A turret's shot: where it starts, and on the tracer effect's side the
+	// turret's parameters, which name its data asset. The tracer's effect
+	// parameters are a member of them, and are an array stepped by size.
+	inline auto TraceStart         = DRONE_FIELD(FHitResult, TraceStart);
+	inline auto TurretDataAsset    = DRONE_FIELD(FCrMassTurretParams, TurretDataAsset);
+	inline auto TraceNiagaraParams = DRONE_FIELD(FCrMassTurretParams, TraceNiagaraParams);
+	inline auto TurretParamName    = DRONE_FIELD(FCrMassTurretNiagaraSystemParam, ParamName);
+	inline auto TurretParamSize    = SR_SIZE_CHECK(FCrMassTurretNiagaraSystemParam);
+
 	// The map area's pan and zoom matrix. It is native (the Game-SDK has no
 	// member for it), so it is the loader's row for the running build or the
 	// map-follow feature is off.
@@ -267,7 +276,7 @@ namespace DroneFields
 			WeaponSystem, WeaponAttributes, AbilitySystem,
 			DroneOwnCamera, SphereComponent, PlacementDeveloperSettings, IdleSound, MovementSound, RotationSound, StateAudioComponents,
 			CrChar, CurrentInteractableActor, PlayerControlState, BuildingMenuPlayer, ControllerBuilding, HelperActor,
-			ComponentToWorld, TransformTranslation,
+			ComponentToWorld, TransformTranslation, TraceStart, TurretDataAsset, TraceNiagaraParams, TurretParamName, TurretParamSize,
 			SpeedPerSec, MaxRadius, WarningRadius, MaxHeight, WarningHeight, SphereRadius,
 			FogUncoverRadius, MinFootstepDistance, FogRadiusMultiplier,
 			IsSafeInterior, NativeInputActions, NativeInputAction, NativeInputHandler,
@@ -318,6 +327,8 @@ namespace DroneFields
 		inline constexpr const char* CheckIfInInterior  = "ACrCharacterPlayerBase::CheckIfInInterior";
 		inline constexpr const char* MapCenterOnLocation = "UCrUW_MapMenuMapArea::CenterOnLocation";
 		inline constexpr const char* EnemyOneShot       = "UMassEnemyFXEventsProcessor::PlayOneShotAudioForEntity";
+		inline constexpr const char* TurretHit          = "ACrRifleTurretBase::CosmeticHit";
+		inline constexpr const char* TurretShoot        = "CrTurretHelpers::CosmeticShoot";
 	}
 
 	// The parts of BetterDrone that can be off while the rest runs. Each lists
@@ -446,6 +457,22 @@ namespace DroneFields
 			PluginMap::KeysOf(Keys::EnemyOneShot, DroneCamera, Status, IsDead, TransformTranslation),
 			{ "Drone.Hear Enemies Near Your Body In Drone Mode" } };
 
+		// The game starts a turret's shot in one of two ways, by whether it is
+		// drawing the turret. Each way is a part of its own, so a build missing
+		// one keeps the other. TurretEars holds only what both need.
+		inline PluginMap::Feature TurretEars{ "turret-ears", "Hear turrets near your body while the drone is out",
+			PluginMap::KeysOf(TraceStart, DroneCamera, Status, IsDead),
+			{ "Drone.Hear Turrets Near Your Body In Drone Mode" } };
+
+		inline PluginMap::Feature TurretEarsDrawn{ "turret-ears-drawn", "Hear drawn turrets near your body",
+			PluginMap::KeysOf(Keys::TurretHit),
+			{} };
+
+		inline PluginMap::Feature TurretEarsUndrawn{ "turret-ears-undrawn", "Hear turrets near your body that are not drawn",
+			PluginMap::KeysOf(Keys::TurretShoot, TurretDataAsset, TraceNiagaraParams, TurretParamName,
+				TurretParamSize),
+			{} };
+
 		// The floor guard holds the body while the drone is out, and the body
 		// anchor keeps the area around it loaded. The camera is the floor
 		// guard's measure of how far the drone is.
@@ -458,7 +485,8 @@ namespace DroneFields
 		{
 			return PluginMap::DeclareFeatures(scanner, self, MiningLaser, MapReveal, MapMarker, MapFollow, Limits, SprintKey,
 				VoicePrompts,
-				AlwaysAllow, WaveShelter, Interaction, HoldTakeAll, HotbarPage, HotbarSelect, MapOpen, BuildMenu, PlacementCancel, EscPause, Speedometer, SpeedometerHeight, Audio, BodyArea, EnemyEars);
+				AlwaysAllow, WaveShelter, Interaction, HoldTakeAll, HotbarPage, HotbarSelect, MapOpen, BuildMenu, PlacementCancel, EscPause, Speedometer, SpeedometerHeight, Audio, BodyArea, EnemyEars,
+				TurretEars, TurretEarsDrawn, TurretEarsUndrawn);
 		}
 	}
 

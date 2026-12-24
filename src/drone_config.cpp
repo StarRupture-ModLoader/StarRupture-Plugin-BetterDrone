@@ -394,6 +394,7 @@ namespace DroneConfig
             { "Drone",       "Body Area Radius",       ConfigValueType::Float,   "40",        "How far around your parked character to keep loaded, in metres. 40 is the stock drone range.", 20.0f, 200.0f },
             { "Drone",       "Hear Voice Prompts In Drone Mode", ConfigValueType::Boolean, "true", "While the drone is out, your character's spoken lines, such as rupture warnings and hunger, play at normal volume however far away your character is.", 0.0f, 1.0f },
             { "Drone",       "Hear Enemies Near Your Body In Drone Mode", ConfigValueType::Boolean, "true", "While the drone is out, you hear enemies attack, taunt, dig out or die near your character, louder the closer they are. Sounds around the drone stay the same.", 0.0f, 1.0f },
+            { "Drone",       "Hear Turrets Near Your Body In Drone Mode", ConfigValueType::Boolean, "true", "While the drone is out, you hear turrets near your character fire, louder the closer they are. Sounds around the drone stay the same.", 0.0f, 1.0f },
             { "Interaction", "Interact In Drone Mode", ConfigValueType::Boolean, "true",      "Opens nearby containers and doors from the drone. The camera does not recenter when the prompt appears.", 0.0f, 1.0f },
             { "Interaction", "Interact Key",           ConfigValueType::Keybind, "E",         "Key that triggers interaction while the drone is out, matching the game's own interact key.", 0.0f, 0.0f },
             { "Interaction", "Map In Drone Mode",      ConfigValueType::Boolean, "true",      "Opens the map from the drone.", 0.0f, 1.0f },
@@ -437,6 +438,11 @@ namespace DroneConfig
     bool Config::ReadHearEnemies()
     {
         return s_self ? s_self->config->ReadBool(s_self, "Drone", "Hear Enemies Near Your Body In Drone Mode", true) : false;
+    }
+
+    bool Config::ReadHearTurrets()
+    {
+        return s_self ? s_self->config->ReadBool(s_self, "Drone", "Hear Turrets Near Your Body In Drone Mode", true) : false;
     }
 
     float Config::ReadBodyAreaRadius()
