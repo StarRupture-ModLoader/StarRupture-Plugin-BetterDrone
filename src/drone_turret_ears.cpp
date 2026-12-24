@@ -52,7 +52,11 @@ namespace
     constexpr double kFarVolume    = 0.1;
 
     // A fast turret fires 20 times a second. Spacing the copies, per turret and
-    // over all of them, keeps the fire even instead of in bursts.
+    // over all of them, keeps the fire even instead of in bursts. A shot less
+    // than half as far from the body as the last copy skips the gap over all of
+    // them, so far fire cannot drown a turret beside it. Within kFullVolumeCm
+    // every shot is as loud, so distances count as at least that: at most three
+    // skips follow one another, or 40 copies a second.
     constexpr auto   kTurretGap    = std::chrono::milliseconds(150);
     constexpr auto   kAnyGap       = std::chrono::milliseconds(100);
     constexpr double kSameTurretCm = 250.0;
@@ -94,6 +98,7 @@ namespace
     };
     CopiedTurret g_turrets[8];
     std::chrono::steady_clock::time_point g_lastCopy;
+    double                                g_lastCopyFromBody = 0.0;
     std::chrono::steady_clock::time_point g_lastLog;
 
     // Where the shot starts, when that is near the parked character.
@@ -105,9 +110,10 @@ namespace
 
     // The entry for this turret, or the one to replace with it. Null when this
     // shot comes too soon after another copy.
-    CopiedTurret* SlotFor(const SDK::FVector& at, std::chrono::steady_clock::time_point now)
+    CopiedTurret* SlotFor(const SDK::FVector& at, double fromBody, std::chrono::steady_clock::time_point now)
     {
-        if (now - g_lastCopy < kAnyGap)
+        const bool muchCloser = 2.0 * (fromBody > kFullVolumeCm ? fromBody : kFullVolumeCm) < g_lastCopyFromBody;
+        if (now - g_lastCopy < kAnyGap && !muchCloser)
             return nullptr;
 
         CopiedTurret* oldest = &g_turrets[0];
@@ -126,7 +132,8 @@ namespace
     void CopyShot(const SDK::FVector& at, const char* source, CueFor cueFor)
     {
         const auto now = std::chrono::steady_clock::now();
-        CopiedTurret* slot = SlotFor(at, now);
+        const double fromBody = at.GetDistanceTo(BodyPosition());
+        CopiedTurret* slot = SlotFor(at, fromBody, now);
         if (!slot)
             return;
 
@@ -134,12 +141,12 @@ namespace
         if (!cue)
             return;
 
-        const double fromBody = at.GetDistanceTo(BodyPosition());
         if (!PlayAtBody(cue, VolumeByDistance(fromBody, kFullVolumeCm, kBodyRangeCm, kNearVolume, kFarVolume)))
             return;
 
         *slot = { at, now };
         g_lastCopy = now;
+        g_lastCopyFromBody = fromBody;
 
         if (now - g_lastLog >= kLogInterval)
         {
@@ -153,7 +160,7 @@ namespace
     bool IsTracer(const void* effectParams)
     {
         const auto* params = static_cast<const SDK::TArray<SDK::FCrMassTurretNiagaraSystemParam>*>(effectParams);
-        if (!params || !params->IsValid() || params->Num() > kMaxParams)
+        if (!g_namesSet || !params || !params->IsValid() || params->Num() > kMaxParams)
             return false;
 
         const SDK::FCrMassTurretNiagaraSystemParam* entries = params->GetDataPtr();
@@ -273,16 +280,18 @@ void SetDroneTurretEarsEnabled(bool enabled)
 
 void TickDroneTurretEars()
 {
-    const bool active = (g_hookHit || g_hookShoot) && g_enabled.load(std::memory_order_relaxed) &&
+    const bool drawn = g_hookHit && DroneFields::Features::TurretEarsDrawn.On();
+    const bool undrawn = g_hookShoot && DroneFields::Features::TurretEarsUndrawn.On();
+    const bool active = (drawn || undrawn) && g_enabled.load(std::memory_order_relaxed) &&
         DroneFields::Features::TurretEars.On() && BodySoundActive();
 
-    if (active && g_hookShoot)
+    if (active && undrawn)
     {
         if (!g_namesSet)
         {
             g_tracerParam = SDK::BasicFilesImplUtils::StringToName(L"Distance");
             g_tier1Asset = SDK::BasicFilesImplUtils::StringToName(L"DA_TurretTier1DesignParams");
-            g_namesSet = true;
+            g_namesSet = !g_tracerParam.IsNone() && !g_tier1Asset.IsNone();
         }
         g_tier1Cue.Resolve(SDK::USoundBase::StaticClass());
         g_tier2Cue.Resolve(SDK::USoundBase::StaticClass());

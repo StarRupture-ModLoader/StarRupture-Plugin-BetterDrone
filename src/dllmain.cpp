@@ -141,9 +141,10 @@ static void OnEngineTick(float deltaSeconds)
 // Fires only from the loader's own settings window, for the entries
 // registered in DroneConfig::Config::Initialize. Keybind rebinds and the
 // boolean entries are picked up live wherever they're consulted, except
-// Drone Reveals Map, the two body-area entries, Hear Voice Prompts and Hear
-// Enemies Near Your Body, which the tick reads from a cache set here. This fires
-// before the loader writes the INI, so the cache takes newValue.
+// Drone Reveals Map, the two body-area entries, Hear Voice Prompts, Hear
+// Enemies Near Your Body and Hear Turrets Near Your Body, which the tick reads
+// from a cache set here. This fires before the loader writes the INI, so the
+// cache takes newValue.
 static void OnConfigChanged(const char* section, const char* key, const char* newValue)
 {
     if (!section || !key)
