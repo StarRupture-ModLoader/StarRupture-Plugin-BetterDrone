@@ -293,16 +293,17 @@ namespace DroneAudio
                 }
                 else if (!audio->AttenuationSettings)
                 {
-                    audio->AttenuationSettings = g_voiceAttenuation.Get();
+                    audio->SetAttenuationSettings(g_voiceAttenuation.Get());
                 }
                 LOG_INFO("DroneAudio: voice prompts play as the game sets them again");
             }
             ForgetVoice();
         }
 
-        // A line already running was started with the game's attenuation, so
-        // the live sound is told to drop it too. AdjustAttenuation turns the
-        // component's override on, which is put back.
+        // A line already running holds its own copy of the game's settings,
+        // used once its asset is taken away, so that copy is replaced too.
+        // AdjustAttenuation turns the component's override on, which is put
+        // back.
         void FlattenRunningLine(SDK::UAudioComponent* audio, const SDK::USoundAttenuation* asset)
         {
             SDK::FSoundAttenuationSettings flat = asset->Attenuation;
@@ -490,10 +491,12 @@ namespace DroneAudio
 
             g_voiceCharacter.Set(character);
             g_voiceComponent.Set(audio);
-            g_voiceOurs = create;
+            // The game's component always has an asset, so one without is
+            // left over from before a reload.
+            g_voiceOurs = create || !audio->AttenuationSettings;
             g_voiceHeld = true;
             LOG_INFO("DroneAudio: voice prompts play at full volume while the drone is out (%s component)",
-                create ? "own" : "game");
+                g_voiceOurs ? "own" : "game");
         }
 
         // The waves carry no attenuation of their own, so none on the
@@ -501,7 +504,8 @@ namespace DroneAudio
         if (SDK::USoundAttenuation* asset = audio->AttenuationSettings)
         {
             g_voiceAttenuation.Set(asset);
-            audio->AttenuationSettings = nullptr;
+            // Reaches the running sound too; a plain write would not.
+            audio->SetAttenuationSettings(nullptr);
             if (audio->IsPlaying())
                 FlattenRunningLine(audio, asset);
         }
