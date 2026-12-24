@@ -4,4 +4,5 @@
 - Less stutter on large bases with a drone volume turned down, and while the boost key follows Sprint
 - In the drone you now hear your character's spoken lines, such as rupture warnings and hunger, however far you fly. New option Hear Voice Prompts In Drone Mode (on by default). Replaces the earlier system voice change.
 - While the drone is out, you hear enemies near your character attack, taunt, dig out, jump, explode or die, louder the closer they are. Footsteps, idle growls, tier 3 exploders and enemies more than 60 m from your character stay unheard. New option Hear Enemies Near Your Body In Drone Mode (on by default).
+- While the drone is out, you hear turrets near your character fire, louder the closer they are, up to 100 m away. Very fast turrets are thinned out so they don't drown out voice lines and enemies. Other base machines near your character stay unheard. New option Hear Turrets Near Your Body In Drone Mode (on by default).
 - Needs Mod Loader 1.23.0 or newer
