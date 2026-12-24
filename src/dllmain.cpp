@@ -4,6 +4,7 @@
 #include "drone_interact.h"
 #include "drone_wave_patch.h"
 #include "drone_audio.h"
+#include "drone_enemy_ears.h"
 #include "drone_esc_pause.h"
 #include "drone_body_anchor.h"
 #include "drone_floor_guard.h"
@@ -119,6 +120,7 @@ static void OnEngineTick(float deltaSeconds)
     if (DroneFields::Features::Audio.On())
         DroneAudio::Tick(deltaSeconds);
     DroneAudio::TickVoice();
+    TickDroneEnemyEars();
     if (DroneFields::Features::MiningLaser.On())
         TickDroneLaser(deltaSeconds);
     TickDroneMenuClose();
@@ -135,8 +137,8 @@ static void OnEngineTick(float deltaSeconds)
 // Fires only from the loader's own settings window, for the entries
 // registered in DroneConfig::Config::Initialize. Keybind rebinds and the
 // boolean entries are picked up live wherever they're consulted, except
-// Drone Reveals Map, the two body-area entries and Hear Voice Prompts, which
-// the tick reads from a cache set here. This fires
+// Drone Reveals Map, the two body-area entries, Hear Voice Prompts and Hear
+// Enemies Near Your Body, which the tick reads from a cache set here. This fires
 // before the loader writes the INI, so the cache takes newValue.
 static void OnConfigChanged(const char* section, const char* key, const char* newValue)
 {
@@ -180,6 +182,9 @@ static void OnConfigChanged(const char* section, const char* key, const char* ne
     if (strcmp(section, "Drone") == 0 && strcmp(key, "Hear Voice Prompts In Drone Mode") == 0)
         DroneAudio::SetVoiceEnabled(newValue && (strcmp(newValue, "1") == 0 || _stricmp(newValue, "true") == 0));
 
+    if (strcmp(section, "Drone") == 0 && strcmp(key, "Hear Enemies Near Your Body In Drone Mode") == 0)
+        SetDroneEnemyEarsEnabled(newValue && (strcmp(newValue, "1") == 0 || _stricmp(newValue, "true") == 0));
+
     if (strcmp(section, "Drone") == 0 && strcmp(key, "Body Area Radius") == 0 && newValue)
         SetDroneBodyAnchorRadiusMeters(static_cast<float>(atof(newValue)));
 
@@ -211,6 +216,7 @@ extern "C" __declspec(dllexport) void OnPluginLoadHooks(IPluginSelf* self, IPlug
     ResolveDroneBuildMenu(self, scanner);
     ResolveDroneEscPause(self, scanner);
     ResolveDroneLaser(self, scanner);
+    ResolveDroneEnemyEars(self, scanner);
     DroneFields::Resolve(self, scanner);
     DroneFields::ResolveHotbarSizes(self, scanner);
 }
@@ -234,6 +240,8 @@ extern "C" __declspec(dllexport) bool PluginInit(IPluginSelf* self)
     // everything that acts checks On().
     DroneAudio::SetVoiceEnabled(DroneConfig::Config::ReadHearVoicePrompts());
     DroneAudio::Initialize();
+    SetDroneEnemyEarsEnabled(DroneConfig::Config::ReadHearEnemies());
+    InitDroneEnemyEars(self);
     InitGameSessionTracking(self);
     InitDroneLaser(self);
     InitDroneUI(self);
@@ -277,6 +285,7 @@ extern "C" __declspec(dllexport) void PluginShutdown()
     ShutdownDroneFog();
     ShutdownDroneBuildMenu();
     ShutdownDroneEscPause(g_self);
+    ShutdownDroneEnemyEars(g_self);
     ShutdownWavePatch();
     DroneAudio::Shutdown();
     DroneAudio::ShutdownVoice();

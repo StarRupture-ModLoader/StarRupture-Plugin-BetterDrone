@@ -317,6 +317,7 @@ namespace DroneFields
 		inline constexpr const char* CanDroneBeActive   = "ACrCharacterPlayerBase::CanBuildingDroneBeActive";
 		inline constexpr const char* CheckIfInInterior  = "ACrCharacterPlayerBase::CheckIfInInterior";
 		inline constexpr const char* MapCenterOnLocation = "UCrUW_MapMenuMapArea::CenterOnLocation";
+		inline constexpr const char* EnemyOneShot       = "UMassEnemyFXEventsProcessor::PlayOneShotAudioForEntity";
 	}
 
 	// The parts of BetterDrone that can be off while the rest runs. Each lists
@@ -441,6 +442,10 @@ namespace DroneFields
 			PluginMap::KeysOf(Status, IsDead),
 			{ "Drone.Hear Voice Prompts In Drone Mode" } };
 
+		inline PluginMap::Feature EnemyEars{ "enemy-ears", "Hear enemies near your body while the drone is out",
+			PluginMap::KeysOf(Keys::EnemyOneShot, DroneCamera, Status, IsDead, TransformTranslation),
+			{ "Drone.Hear Enemies Near Your Body In Drone Mode" } };
+
 		// The floor guard holds the body while the drone is out, and the body
 		// anchor keeps the area around it loaded. The camera is the floor
 		// guard's measure of how far the drone is.
@@ -453,7 +458,7 @@ namespace DroneFields
 		{
 			return PluginMap::DeclareFeatures(scanner, self, MiningLaser, MapReveal, MapMarker, MapFollow, Limits, SprintKey,
 				VoicePrompts,
-				AlwaysAllow, WaveShelter, Interaction, HoldTakeAll, HotbarPage, HotbarSelect, MapOpen, BuildMenu, PlacementCancel, EscPause, Speedometer, SpeedometerHeight, Audio, BodyArea);
+				AlwaysAllow, WaveShelter, Interaction, HoldTakeAll, HotbarPage, HotbarSelect, MapOpen, BuildMenu, PlacementCancel, EscPause, Speedometer, SpeedometerHeight, Audio, BodyArea, EnemyEars);
 		}
 	}
 

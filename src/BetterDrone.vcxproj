@@ -94,12 +94,20 @@
     </Link>
   </ItemDefinitionGroup>
 
+  <!-- ===== Development builds only ===== -->
+  <ItemDefinitionGroup Condition="$(ModLoaderBuildTag.Contains('-dev.'))">
+    <ClCompile>
+      <PreprocessorDefinitions>BD_DEV_ROWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+
   <!-- ===== Source files ===== -->
   <ItemGroup>
     <ClCompile Include="dllmain.cpp" />
     <ClCompile Include="drone_audio.cpp" />
     <ClCompile Include="drone_body_anchor.cpp" />
     <ClCompile Include="drone_config.cpp" />
+    <ClCompile Include="drone_enemy_ears.cpp" />
     <ClCompile Include="drone_esc_pause.cpp" />
     <ClCompile Include="drone_floor_guard.cpp" />
     <ClCompile Include="drone_held_key.cpp" />
@@ -134,6 +142,7 @@
     <ClInclude Include="drone_config.h" />
     <ClInclude Include="drone_fields.h" />
     <ClInclude Include="drone_body_anchor.h" />
+    <ClInclude Include="drone_enemy_ears.h" />
     <ClInclude Include="drone_esc_pause.h" />
     <ClInclude Include="drone_floor_guard.h" />
     <ClInclude Include="drone_held_key.h" />
