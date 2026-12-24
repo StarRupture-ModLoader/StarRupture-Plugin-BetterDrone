@@ -117,7 +117,7 @@ While the drone is out, you hear your character's spoken lines, such as rupture 
 
 ### Hear enemies near your body <sup>[✦](#msantoro12)</sup>
 
-While the drone is out, you hear enemies near your parked character attack, taunt, dig out, jump or explode, louder the closer they are to your character. Sounds around the drone stay the same. You don't hear their footsteps or idle growls, tier 3 exploders, or enemies more than 60 m from your character. On by default; the setting is `Hear Enemies Near Your Body In Drone Mode`.
+While the drone is out, you hear enemies near your parked character attack, taunt, dig out, jump, explode or die, louder the closer they are to your character. Sounds around the drone stay the same. You don't hear their footsteps or idle growls, tier 3 exploders, or enemies more than 60 m from your character. On by default; the setting is `Hear Enemies Near Your Body In Drone Mode`.
 
 ### Wave shelter <sup>[✦](#msantoro12)</sup>
 
@@ -135,7 +135,7 @@ Config is stored in `Plugins\config\BetterDrone.ini` and is generated on first l
 |---|---|---|---|
 | `[Drone]` | `Always Allow Drone` | `false` | Drone allowed where blocked |
 | `[Drone]` | `Hear Voice Prompts In Drone Mode` | `true` | Your character's spoken lines at normal volume however far the drone is |
-| `[Drone]` | `Hear Enemies Near Your Body In Drone Mode` | `true` | Enemy attacks and calls near your parked character are heard in the drone |
+| `[Drone]` | `Hear Enemies Near Your Body In Drone Mode` | `true` | Enemy attacks, calls and deaths near your parked character are heard in the drone |
 | `[Drone]` | `Keep Area Around Body Loaded` | `true` | Keeps the ground around your parked character loaded while the drone is out |
 | `[Drone]` | `Body Area Radius` | `40` | Metres kept loaded (20 to 200); 40 is the stock drone range |
 | `[Interaction]` | `Interact In Drone Mode` | `true` | Interact from the drone |

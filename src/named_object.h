@@ -67,7 +67,7 @@ struct NamedObject
         {
             if (!missLogged)
             {
-                LOG_WARN("DroneLaser: '%s' not found (yet); looking again every %llu s", name, kRetryMs / 1000);
+                LOG_WARN("BetterDrone: '%s' not found (yet); looking again every %llu s", name, kRetryMs / 1000);
                 missLogged = true;
             }
             return nullptr;

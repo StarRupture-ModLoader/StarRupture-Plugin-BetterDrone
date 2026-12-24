@@ -1,6 +1,7 @@
 #include "drone_enemy_ears.h"
 #include "drone_fields.h"
 #include "drone_interact.h"
+#include "named_object.h"
 #include "plugin_helpers.h"
 #include <Chimera_classes.hpp>
 #include <Engine_classes.hpp>
@@ -56,6 +57,11 @@ namespace
     // The drone is out and the option applies. Written by the tick.
     std::atomic<bool> g_active{ false };
 
+    // The copies count against this limit (64 at once) in place of the cue's
+    // own. A cue allows only a few at once, which the copies would share with
+    // the game's unheard playback. Looked up by the tick.
+    NamedObject g_copyLimit{ "Default_SC", "/Game/Chimera/AudioSettings/Concurrency/Default_SC.Default_SC" };
+
     // Game thread only: written by the tick, read by the detour.
     SDK::FVector g_body{};
     SDK::FVector g_drone{};
@@ -92,7 +98,9 @@ namespace
             volume = static_cast<float>(1.0 - (1.0 - kFarVolume) *
                 (fromBody - kFullVolumeCm) / (kBodyRangeCm - kFullVolumeCm));
 
-        SDK::UGameplayStatics::PlaySound2D(world, cue, volume, 1.0f, 0.0f, nullptr, nullptr, false);
+        // Null while the limit is not found: the cue's own then applies.
+        SDK::UGameplayStatics::PlaySound2D(world, cue, volume, 1.0f, 0.0f,
+            static_cast<SDK::USoundConcurrency*>(g_copyLimit.ref.Get()), nullptr, false);
 
         g_soundTimes[g_nextSound] = now;
         g_nextSound = (g_nextSound + 1) % kMaxSounds;
@@ -113,8 +121,8 @@ namespace
         if (!cue)
             return;
 
-        // Before the game's own playback: most enemy sounds allow only a few
-        // at once, and one that cannot be heard still counts.
+        // Before the game's own playback, so that without g_copyLimit the copy
+        // still gets a slot ahead of the one that cannot be heard.
         if (OnGameThread() && g_active.load(std::memory_order_relaxed))
             PlayNearBody(cue, transformFragment);
 
@@ -179,6 +187,7 @@ void TickDroneEnemyEars()
 
     g_body = character->K2_GetActorLocation();
     g_drone = camera->K2_GetComponentLocation();
+    g_copyLimit.Resolve(SDK::USoundConcurrency::StaticClass());
 
     // The SDK looks a function up on its first call. A call with no sound does
     // that here, so it does not happen in the middle of a fight.
