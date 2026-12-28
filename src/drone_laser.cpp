@@ -233,7 +233,7 @@ namespace
         if (vk == 0)
             return true;
 
-        return (GetAsyncKeyState(vk) & 0x8000) != 0 && GameHasFocus();
+        return PolledKeyDown(vk);
     }
 
     // A named combo's Released only fires on an exact modifier match, so the
@@ -947,7 +947,7 @@ namespace
 
     // ---- the Reload key ---------------------------------------------------------
 
-    // True on the tick the Reload key goes down. The key is looked up again on
+    // True on the tick the Reload key goes down in the drone. The key is looked up again on
     // each entry to the drone, which picks up a rebind made in the game's
     // Controls, and on the retry timer while it is not settled; R stands in,
     // logged once, as the boost key's LeftShift does.
@@ -967,10 +967,8 @@ namespace
         }
         g_reloadInDrone = inDrone;
 
-        const bool down = g_reloadKey.vk != 0 && (GetAsyncKeyState(g_reloadKey.vk) & 0x8000) != 0 && GameHasFocus();
-        const bool pressed = down && !g_reloadDown;
-        g_reloadDown = down;
-        return pressed;
+        const bool down = inDrone && PolledKeyDown(g_reloadKey.vk);
+        return FreshKeyPress(g_reloadKey.vk, g_reloadDown) && down;
     }
 
     // ---- the tick -------------------------------------------------------------
@@ -1233,7 +1231,7 @@ void TickDroneLaser(float deltaSeconds)
     // polled every tick, so a key already down is not read as a fresh press
     // later.
     const bool inDrone = IsLocalPlayerInDrone();
-    if (ReloadPressed(inDrone) && inDrone && !IsGameMenuOpen() && !frame.firing)
+    if (ReloadPressed(inDrone) && !IsGameMenuOpen() && !frame.firing)
     {
         ReadVentNumbers();
         StartVent(g_heat);

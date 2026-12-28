@@ -61,13 +61,14 @@ bool HeldKey::Held(bool inDrone) const
         // gate) would leave the flag set. The physical state needs no focus,
         // so a single key that is up clears it. A combo has no VK and keeps
         // the flag alone.
-        if (vk != 0 && (GetAsyncKeyState(vk) & 0x8000) == 0)
+        if (vk == 0)
+            return true;
+        if (!KeyPhysicallyDown(vk))
         {
             m_held.store(false, std::memory_order_relaxed);
             return false;
         }
-        return true;
     }
 
-    return inDrone && vk != 0 && (GetAsyncKeyState(vk) & 0x8000) != 0 && GameHasFocus();
+    return inDrone && PolledKeyDown(vk);
 }

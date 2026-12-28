@@ -611,10 +611,8 @@ namespace
         }
         g_holdInDrone = inDrone;
 
-        const bool down    = g_holdKey.vk != 0 && (GetAsyncKeyState(g_holdKey.vk) & 0x8000) != 0 && GameHasFocus() &&
-                             !OverlayOpen();
-        const bool pressed = down && !g_holdDown;
-        g_holdDown         = down;
+        const bool down    = inDrone && PolledKeyDown(g_holdKey.vk) && !OverlayOpen();
+        const bool pressed = FreshKeyPress(g_holdKey.vk, g_holdDown) && down;
 
         if (!down)
         {
@@ -626,13 +624,13 @@ namespace
         const uint64_t now = GetTickCount64();
         if (pressed)
         {
-            SDK::AActor* target = inDrone ? DroneFields::ValueOr(DroneFields::CurrentInteractableActor, pc) : nullptr;
+            SDK::AActor* target = DroneFields::ValueOr(DroneFields::CurrentInteractableActor, pc);
             g_holdArmed  = target && !IsGameMenuOpen();
             g_holdDownMs = now;
             g_holdTarget.Set(g_holdArmed ? target : nullptr);
         }
 
-        if (!g_holdArmed || !inDrone || g_holdSeconds <= 0.0f ||
+        if (!g_holdArmed || g_holdSeconds <= 0.0f ||
             now - g_holdDownMs < static_cast<uint64_t>(g_holdSeconds * 1000.0f))
             return;
 
