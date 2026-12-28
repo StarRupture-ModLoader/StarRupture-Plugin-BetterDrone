@@ -174,7 +174,7 @@ namespace
         DroneAudio::OnWorldEnd();
         ResetDroneFloorGuard();
         ResetDroneBodyAnchor();
-        ResetDroneKeyMode();
+        ResetDroneKeyModes();
 
         if (worldName && _stricmp(worldName, "ChimeraMain") == 0)
             g_inGameSession = false;

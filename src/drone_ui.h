@@ -5,6 +5,10 @@ void InitDroneUI(IPluginSelf* self);
 void ShutdownDroneUI(IPluginSelf* self);
 void ToggleDroneMenu();
 void RebindToggleKey();
+
+// Whether BetterDrone's own panel is open. Any thread.
+bool IsDronePanelOpen();
+
 void RenderDronePanel(IModLoaderImGui* imgui);
 
 // `cmPerSec` in the panel's Speed Display Unit. Writes the unit's name

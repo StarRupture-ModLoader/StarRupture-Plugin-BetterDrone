@@ -530,6 +530,11 @@ static void CloseDroneMenu()
     ApplyMenuClosed("CloseDroneMenu");
 }
 
+bool IsDronePanelOpen()
+{
+    return s_menuOpen.load(std::memory_order_relaxed);
+}
+
 // The deliberate user action (the configured toggle key): flip which one of
 // Open/Close applies. This is the only path allowed to choose between them
 // -- every other path (Escape/Q, the loader's own close notification,

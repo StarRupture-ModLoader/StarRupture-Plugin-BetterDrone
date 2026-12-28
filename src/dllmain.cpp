@@ -293,7 +293,7 @@ extern "C" __declspec(dllexport) void PluginShutdown()
     LOG_DEBUG("PluginShutdown: restoring CDO defaults and unregistering hooks");
 
     if (OnGameThread())
-        ResetDroneKeyMode();
+        ResetDroneKeyModes();
     ShutdownDroneKeyUses();
     UnregisterLimitKeys(g_self);
     ShutdownDroneBodyAnchor();

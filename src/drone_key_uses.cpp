@@ -3,6 +3,7 @@
 #include "drone_config.h"
 #include "drone_fields.h"
 #include "drone_interact.h"
+#include "drone_ui.h"
 #include "plugin_helpers.h"
 
 #include <atomic>
@@ -18,6 +19,7 @@ namespace
     constexpr const char* kModeWorld     = "world";
     constexpr const char* kModeMap       = "menu.map";
     constexpr const char* kModeBuildMenu = "build-menu";
+    constexpr const char* kModePanel     = "betterdrone-menu";
     constexpr const char* kModeAlways    = nullptr;
 
     constexpr size_t kKeyNameSize = 64;
@@ -87,8 +89,9 @@ namespace
     char     s_reloadName[kKeyNameSize] = "R";
     char     s_holdName[kKeyNameSize]   = "E";
     unsigned s_features     = 0;
-    bool     s_modeDeclared = false;
-    bool     s_modeOn       = false;
+    bool     s_modesDeclared = false;
+    bool     s_droneModeOn   = false;
+    bool     s_panelModeOn   = false;
 
     struct Use
     {
@@ -137,8 +140,8 @@ namespace
         if (F::Limits.On() || F::Audio.On() || F::Speedometer.On())
         {
             Add(uses, s.toggleKey, kModeAlways, "Opens or closes the BetterDrone menu.");
-            Add(uses, "Escape", kModeAlways, "Closes the BetterDrone menu.");
-            Add(uses, "Q", kModeAlways, "Closes the BetterDrone menu.");
+            Add(uses, "Escape", kModePanel, "Closes the BetterDrone menu.");
+            Add(uses, "Q", kModePanel, "Closes the BetterDrone menu.");
         }
 
         if (F::Limits.On())
@@ -192,14 +195,12 @@ namespace
         if (F::HotbarPage.On())
             Add(uses, "Ctrl+Wheel", kModeDrone, "Switches the hotbar page.");
 
-        if (F::BuildMenu.On())
+        for (const char* key : { "Q", "B" })
         {
-            for (const char* key : { "Q", "B" })
-            {
+            if (F::BuildMenu.On())
                 Add(uses, key, kModeBuildMenu, "Closes the building menu and keeps the drone out.");
-                if (F::PlacementCancel.On())
-                    Add(uses, key, kModeDrone, "Cancels a placement and keeps the drone out.");
-            }
+            if (F::PlacementCancel.On())
+                Add(uses, key, kModeDrone, "Cancels a placement and keeps the drone out.");
         }
 
         if (F::EscPause.On() && s.escPause)
@@ -225,13 +226,14 @@ namespace
             PluginDeclareKeyUse(input, use.combo.c_str(), use.description.c_str(), use.mode);
     }
 
-    void SetDroneMode(bool on)
+    // Tells the loader only when the mode changes.
+    void SetKeyMode(const char* mode, bool& current, bool on)
     {
-        if (on == s_modeOn || !s_self)
+        if (on == current || !s_self)
             return;
 
-        s_modeOn = on;
-        PluginSetMode(s_self->hooks->Input, kModeDrone, on);
+        current = on;
+        PluginSetMode(s_self->hooks->Input, mode, on);
     }
 }
 
@@ -307,12 +309,14 @@ void TickDroneKeyUses()
         return;
 
     const IPluginInputEvents* input = s_self->hooks->Input;
-    if (!s_modeDeclared)
+    if (!s_modesDeclared)
     {
-        s_modeDeclared = true;
+        s_modesDeclared = true;
         PluginDeclareMode(input, kModeDrone, "Drone out");
+        PluginDeclareMode(input, kModePanel, "BetterDrone menu open");
     }
-    SetDroneMode(IsLocalPlayerInDrone());
+    SetKeyMode(kModeDrone, s_droneModeOn, IsLocalPlayerInDrone());
+    SetKeyMode(kModePanel, s_panelModeOn, IsDronePanelOpen());
 
     const unsigned features = FeatureBits();
     if (s_dirty.exchange(false) || features != s_features)
@@ -322,15 +326,17 @@ void TickDroneKeyUses()
     }
 }
 
-void ResetDroneKeyMode()
+void ResetDroneKeyModes()
 {
-    SetDroneMode(false);
+    SetKeyMode(kModeDrone, s_droneModeOn, false);
+    SetKeyMode(kModePanel, s_panelModeOn, false);
 }
 
 void ShutdownDroneKeyUses()
 {
-    s_self         = nullptr;
-    s_modeDeclared = false;
-    s_modeOn       = false;
+    s_self          = nullptr;
+    s_modesDeclared = false;
+    s_droneModeOn   = false;
+    s_panelModeOn   = false;
     s_dirty.store(true);
 }

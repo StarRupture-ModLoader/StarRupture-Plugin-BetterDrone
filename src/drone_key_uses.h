@@ -17,11 +17,11 @@ void NoteDroneKeySetting(const char* section, const char* key, const char* newVa
 // Game thread: the name of the game key a polled key resolved to.
 void NoteDronePolledKey(PolledKey which, const char* keyName);
 
-// Game thread: follows the drone mode and re-declares the keys when a setting,
-// a feature or a polled key changed.
+// Game thread: follows the drone mode and BetterDrone's own panel, and
+// re-declares the keys when a setting, a feature or a polled key changed.
 void TickDroneKeyUses();
 
-// Game thread: switches the drone mode off.
-void ResetDroneKeyMode();
+// Game thread: switches both key modes off.
+void ResetDroneKeyModes();
 
 void ShutdownDroneKeyUses();
