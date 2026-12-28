@@ -1,5 +1,6 @@
 #include "drone_settings.h"
 #include "drone_config.h"
+#include "drone_key_uses.h"
 #include "drone_audio.h"
 #include "drone_body_anchor.h"
 #include "drone_floor_guard.h"
@@ -99,6 +100,7 @@ namespace
             return;
 
         g_boost.SetVk(g_sprintKey.vk);
+        NoteDronePolledKey(PolledKey::Sprint, result.followed ? keyName : "LeftShift");
         if (result.followed)
             LOG_INFO("boost key: following Sprint (%s)", keyName);
         else if (result.firstFallback)
@@ -172,6 +174,7 @@ namespace
         DroneAudio::OnWorldEnd();
         ResetDroneFloorGuard();
         ResetDroneBodyAnchor();
+        ResetDroneKeyMode();
 
         if (worldName && _stricmp(worldName, "ChimeraMain") == 0)
             g_inGameSession = false;

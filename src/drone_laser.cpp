@@ -1,5 +1,6 @@
 #include "drone_laser.h"
 #include "drone_config.h"
+#include "drone_key_uses.h"
 #include "drone_heat_display.h"
 #include "drone_interact.h"
 #include "drone_key_vk.h"
@@ -957,6 +958,8 @@ namespace
             char keyName[64] = {};
             const FollowedKey::Result result = g_reloadKey.Resolve(
                 SDK::UCrInputWeaponReload::StaticClass(), inDrone, 'R', keyName, sizeof(keyName));
+            if (result.followed || result.fellBack)
+                NoteDronePolledKey(PolledKey::Reload, result.followed ? keyName : "R");
             if (result.followed)
                 LOG_INFO("DroneLaser: heat vent on the game's Reload key (%s)", keyName);
             else if (result.firstFallback)

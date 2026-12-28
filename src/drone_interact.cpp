@@ -1,5 +1,6 @@
 #include "drone_interact.h"
 #include "drone_config.h"
+#include "drone_key_uses.h"
 #include "drone_esc_pause.h"
 #include "drone_fields.h"
 #include "drone_key_vk.h"
@@ -599,6 +600,8 @@ namespace
             char keyName[64] = {};
             const FollowedKey::Result result = g_holdKey.Resolve(
                 SDK::UCrInputNativeInteractContext::StaticClass(), inDrone, 'E', keyName, sizeof(keyName));
+            if (result.followed || result.fellBack)
+                NoteDronePolledKey(PolledKey::HoldTakeAll, result.followed ? keyName : "E");
             if (result.followed)
                 LOG_INFO("DroneInteract: hold to take all on the game's context interact key (%s)", keyName);
             else if (result.firstFallback)

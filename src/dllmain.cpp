@@ -1,6 +1,7 @@
 #include "drone_settings.h"
 #include "drone_fields.h"
 #include "drone_config.h"
+#include "drone_key_uses.h"
 #include "drone_interact.h"
 #include "drone_wave_patch.h"
 #include "drone_audio.h"
@@ -136,6 +137,7 @@ static void OnEngineTick(float deltaSeconds)
     if (DroneFields::Features::Speedometer.On())
         TickDroneSpeedometer();
     TickDronePresetKeys();
+    TickDroneKeyUses();
 }
 
 // Fires only from the loader's own settings window, for the entries
@@ -149,6 +151,8 @@ static void OnConfigChanged(const char* section, const char* key, const char* ne
 {
     if (!section || !key)
         return;
+
+    NoteDroneKeySetting(section, key, newValue);
 
     if (strcmp(section, "Controls") == 0 && strcmp(key, "Boost Key") == 0)
     {
@@ -273,6 +277,7 @@ extern "C" __declspec(dllexport) bool PluginInit(IPluginSelf* self)
     InitDroneBuildMenu();
     InitDroneEscPause(self);
     RegisterLimitKeys(self);
+    InitDroneKeyUses(self);
 
     if (self->hooks->UI)
     {
@@ -287,6 +292,9 @@ extern "C" __declspec(dllexport) void PluginShutdown()
 {
     LOG_DEBUG("PluginShutdown: restoring CDO defaults and unregistering hooks");
 
+    if (OnGameThread())
+        ResetDroneKeyMode();
+    ShutdownDroneKeyUses();
     UnregisterLimitKeys(g_self);
     ShutdownDroneBodyAnchor();
     ShutdownDroneLaser(g_self);
