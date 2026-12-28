@@ -18,7 +18,6 @@ namespace
     constexpr const char* kModeDrone     = "drone";
     constexpr const char* kModeWorld     = "world";
     constexpr const char* kModeMap       = "menu.map";
-    constexpr const char* kModeBuildMenu = "build-menu";
     constexpr const char* kModePanel     = "betterdrone-menu";
     constexpr const char* kModeAlways    = nullptr;
 
@@ -198,7 +197,7 @@ namespace
         for (const char* key : { "Q", "B" })
         {
             if (F::BuildMenu.On())
-                Add(uses, key, kModeBuildMenu, "Closes the building menu and keeps the drone out.");
+                Add(uses, key, kModeDrone, "Closes the building menu and keeps the drone out.");
             if (F::PlacementCancel.On())
                 Add(uses, key, kModeDrone, "Cancels a placement and keeps the drone out.");
         }
@@ -224,6 +223,11 @@ namespace
         }
         for (const Use& use : CollectUses(settings))
             PluginDeclareKeyUse(input, use.combo.c_str(), use.description.c_str(), use.mode);
+
+        // BetterCheats opens its window with the same key by default: one press
+        // opens both, and neither window takes the key from the other.
+        if (settings.toggleKey[0] && _stricmp(settings.toggleKey, "None") != 0)
+            PluginDeclareSharedKey(input, settings.toggleKey, "BetterCheats");
     }
 
     // Tells the loader only when the mode changes.
@@ -314,6 +318,9 @@ void TickDroneKeyUses()
         s_modesDeclared = true;
         PluginDeclareMode(input, kModeDrone, "Drone out");
         PluginDeclareMode(input, kModePanel, "BetterDrone menu open");
+        // The loader holds a key back only once it knows the key's mode is off.
+        PluginSetMode(input, kModeDrone, false);
+        PluginSetMode(input, kModePanel, false);
     }
     SetKeyMode(kModeDrone, s_droneModeOn, IsLocalPlayerInDrone());
     SetKeyMode(kModePanel, s_panelModeOn, IsDronePanelOpen());
