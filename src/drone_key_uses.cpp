@@ -316,7 +316,6 @@ void TickDroneKeyUses()
     if (!s_modesDeclared)
     {
         s_modesDeclared = true;
-        PluginDeclareMode(input, kModeDrone, "Drone out");
         PluginDeclareMode(input, kModePanel, "BetterDrone menu open");
         // The loader holds a key back only once it knows the key's mode is off.
         PluginSetMode(input, kModeDrone, false);
