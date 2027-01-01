@@ -123,6 +123,10 @@ While the drone is out, you hear enemies near your parked character attack, taun
 
 While the drone is out, you hear turrets near your parked character fire, louder the closer they are to your character, up to 100 m away. Very fast turrets are thinned out so they don't drown out voice lines and enemies. Sounds around the drone stay the same; other base machines near your character stay unheard. On by default; the setting is `Hear Turrets Near Your Body In Drone Mode`.
 
+### Keys and other mods <sup>[✦](#msantoro12)</sup>
+
+The flying keys work only while the drone is out, and **Esc** and **Q** close the BetterDrone panel only while it is open. With a ModLoader newer than 1.29.0 the loader knows this too: its Keys page only warns about keys that really clash, and the drone's keys stay quiet while another mod's editor is using the keyboard. On older loaders every BetterDrone key still works.
+
 ### Wave shelter <sup>[✦](#msantoro12)</sup>
 
 You can fly the drone outside during a wave while your character stays safe in the shelter and won't die. Shelter is judged at your character's body, not at the drone, and shelter built or deconstructed around it mid-flight counts at once. With `Always Allow Drone` off, the stock rule that ends the drone in an interior follows your character too, so flying the drone into one no longer ends it. No setting.

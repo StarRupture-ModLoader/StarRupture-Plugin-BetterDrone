@@ -116,9 +116,17 @@ Hold [b]G[/b] (rebindable on the ModLoader config page, Controls) while flying t
 [*][b]Drill[/b] — its heat is read, never changed. BetterCheats' Mining Damage, Range, Hit Rate and Overheat Cooldown rows apply.
 [/list]
 
-[size=4][b]System voice from the drone[/b][/size]
+[size=4][b]Hear your voice prompts in the drone ✦[/b][/size]
 
-Rupture warnings and other spoken lines play from your parked body, so they fade as the drone flies away. While the drone is out, the distance falloff on the settings the game plays them with is turned off, so they stay audible far from your body, and put back when you recall the drone. The game has one such setting for first person and one for third person, and other players' characters may share the third-person one. So when other players are in the game, that one is left alone and the voice may still fade when the drone is far out. No setting.
+While the drone is out, you hear your character's spoken lines, such as rupture warnings, hunger and other status lines, at normal volume however far you fly. In multiplayer other players sound as before. Setting: Hear Voice Prompts In Drone Mode (on by default).
+
+[size=4][b]Hear enemies near your body ✦[/b][/size]
+
+While the drone is out, you hear enemies near your parked character attack, taunt, dig out, jump, explode or die, louder the closer they are to your character. Sounds around the drone stay the same. You don't hear their footsteps or idle growls, tier 3 exploders, or enemies more than 60 m from your character. Setting: Hear Enemies Near Your Body In Drone Mode (on by default).
+
+[size=4][b]Hear turrets near your body ✦[/b][/size]
+
+While the drone is out, you hear turrets near your parked character fire, louder the closer they are to your character, up to 100 m away. Very fast turrets are thinned out so they don't drown out voice lines and enemies. Sounds around the drone stay the same; other base machines near your character stay unheard. Setting: Hear Turrets Near Your Body In Drone Mode (on by default).
 
 [size=4][b]Floor guard[/b][/size]
 
@@ -127,6 +135,10 @@ With the range above stock, flying far out can unload the floor under your parke
 [size=4][b]Keep area around body loaded ✦[/b][/size]
 
 The game loads the world around the view, and in the drone the view is the drone. Fly far out and the ground around your parked character unloads, so the world is gone when you come back. While the drone is out, your character gets one of the game's own streaming sources (the kind teleporters use) with a small round shape, so the area within Body Area Radius of your body stays loaded. Default 40 m, the game's own drone range. Removed when the drone comes back, on turning it off, on death, world exit and RELOAD. Cost: memory and some actor ticks for that area, not GPU time. Setting: Keep Area Around Body Loaded (on by default), Body Area Radius.
+
+[size=4][b]Keys and other mods ✦[/b][/size]
+
+The flying keys work only while the drone is out, and Esc and Q close the BetterDrone panel only while it is open. With a ModLoader newer than 1.29.0 the loader knows this too: its Keys page only warns about keys that really clash, and the drone's keys stay quiet while another mod's editor is using the keyboard. On older loaders every BetterDrone key still works.
 
 [size=4][b]Wave shelter ✦[/b][/size]
 
@@ -145,6 +157,9 @@ The file is generated on first launch. Edit it in game on the ModLoader config p
 
 [list]
 [*]Always Allow Drone — false
+[*]Hear Voice Prompts In Drone Mode — true
+[*]Hear Enemies Near Your Body In Drone Mode — true
+[*]Hear Turrets Near Your Body In Drone Mode — true
 [*]Keep Area Around Body Loaded — true
 [*]Body Area Radius — 40 (metres, 20 to 200)
 [*]Interact In Drone Mode — true

@@ -1,8 +1,8 @@
-- Feature checks by game name no longer depend on the name's capitals.
-- The mining laser now stops properly when the plugin is reloaded, instead of being left running
-- Fixed possible crashes from reading or changing game objects that were being destroyed
-- Less stutter on large bases with a drone volume turned down, and while the boost key follows Sprint
-- In the drone you now hear your character's spoken lines, such as rupture warnings and hunger, however far you fly. New option Hear Voice Prompts In Drone Mode (on by default). Replaces the earlier system voice change.
-- While the drone is out, you hear enemies near your character attack, taunt, dig out, jump, explode or die, louder the closer they are. Footsteps, idle growls, tier 3 exploders and enemies more than 60 m from your character stay unheard. New option Hear Enemies Near Your Body In Drone Mode (on by default).
-- While the drone is out, you hear turrets near your character fire, louder the closer they are, up to 100 m away. Very fast turrets are thinned out so they don't drown out voice lines and enemies. Other base machines near your character stay unheard. New option Hear Turrets Near Your Body In Drone Mode (on by default).
-- Needs Mod Loader 1.23.0 or newer
+- In the drone you now hear your character's spoken lines, such as rupture warnings and hunger, however far you fly. Replaces the earlier system voice change. On by default.
+- In the drone you now hear enemies near your character attack, taunt, dig out, jump, explode or die, louder the closer they are, up to 60 m. Footsteps, idle growls and tier 3 exploders stay unheard. On by default.
+- In the drone you now hear turrets near your character fire, louder the closer they are, up to 100 m. Very fast turrets are thinned out so they don't drown out the rest. On by default.
+- With a ModLoader newer than 1.29.0, its Keys page knows when each BetterDrone key works and only warns about real clashes, and the drone's keys stay quiet while another mod's editor is using the keyboard.
+- The mining laser stops when the plugin is reloaded, instead of being left running.
+- Fixed possible crashes from using game objects that were being removed.
+- Less stutter on large bases with a drone volume turned down, and while the boost key follows Sprint.
+- Needs ModLoader 1.23.0 or newer, as before.
