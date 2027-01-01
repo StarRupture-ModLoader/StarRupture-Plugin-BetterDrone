@@ -30,19 +30,6 @@ namespace
         "48 8B C4 55 48 8D A8 38 FF FF FF 48 81 EC C0 01 00 00 48 89 58 08 49 8B D9 48 89 70 18 49 8B F0 "
         "48 89 78 20 48 8B F9 4C 89 70 E0 48 8B CA 4C 8B F2 E8 ?? ?? ?? ?? 48 85 C0 0F 84 ?? ?? ?? ??";
 
-#ifdef BD_DEV_ROWS
-    // Used when the loader's version map has no row for the running build. The
-    // loader checks the pattern, and on a matching exe the address too.
-    constexpr PluginScanCandidate kHitDevRows[] = {
-        { 131596, 0x6DEEC2A7, 0x0F52E000, kHitPattern, 0, 0, 0, 0x0736FE50 },
-        { 129402, 0x6499F129, 0x0F482000, kHitPattern, 0, 0, 0, 0x0736C160 },
-    };
-    constexpr PluginScanCandidate kShootDevRows[] = {
-        { 131596, 0x6DEEC2A7, 0x0F52E000, kShootPattern, 0, 0, 0, 0x07522620 },
-        { 129402, 0x6499F129, 0x0F482000, kShootPattern, 0, 0, 0, 0x0751C8F0 },
-    };
-#endif
-
     // Distances in centimetres. A shot fades out 102 m from the listener, so
     // past kStockRangeCm from the drone the game's own playback is silent.
     constexpr double kBodyRangeCm  = 10000.0;
@@ -247,12 +234,6 @@ void ResolveDroneTurretEars(IPluginSelf* self, IPluginHookScanner* scanner)
         PLUGIN_MAP_PATTERN(kHitPattern), PLUGIN_SCAN_FUNCTION_START, PLUGIN_SCAN_FLAG_OPTIONAL);
     PluginScanRequest shoot = PluginMap::Request(DroneFields::Keys::TurretShoot,
         PLUGIN_MAP_PATTERN(kShootPattern), PLUGIN_SCAN_FUNCTION_START, PLUGIN_SCAN_FLAG_OPTIONAL);
-#ifdef BD_DEV_ROWS
-    hit.candidates = kHitDevRows;
-    hit.candidateCount = static_cast<uint32_t>(sizeof(kHitDevRows) / sizeof(kHitDevRows[0]));
-    shoot.candidates = kShootDevRows;
-    shoot.candidateCount = static_cast<uint32_t>(sizeof(kShootDevRows) / sizeof(kShootDevRows[0]));
-#endif
     g_cosmeticHit = reinterpret_cast<CosmeticHit_t>(scanner->Resolve(self, &hit));
     g_cosmeticShoot = reinterpret_cast<CosmeticShoot_t>(scanner->Resolve(self, &shoot));
 }

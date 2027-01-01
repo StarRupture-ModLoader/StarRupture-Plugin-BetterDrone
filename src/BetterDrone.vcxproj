@@ -94,13 +94,6 @@
     </Link>
   </ItemDefinitionGroup>
 
-  <!-- ===== Development builds only ===== -->
-  <ItemDefinitionGroup Condition="$(ModLoaderBuildTag.Contains('-dev.'))">
-    <ClCompile>
-      <PreprocessorDefinitions>BD_DEV_ROWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-    </ClCompile>
-  </ItemDefinitionGroup>
-
   <!-- ===== Source files ===== -->
   <ItemGroup>
     <ClCompile Include="dllmain.cpp" />

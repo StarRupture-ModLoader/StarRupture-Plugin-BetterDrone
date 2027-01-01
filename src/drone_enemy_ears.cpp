@@ -25,15 +25,6 @@ namespace
         "48 8B F1 48 89 68 10 4D 8B E1 48 8B AC 24 ?? ?? ?? ?? 4D 8B F0 48 89 78 18 4C 8B EA "
         "4C 89 78 D8 4C 8B BC 24 ?? ?? ?? ?? 48 8B 5D 10";
 
-#ifdef BD_DEV_ROWS
-    // Used when the loader's version map has no row for the running build. The
-    // loader checks the pattern, and on a matching exe the address too.
-    constexpr PluginScanCandidate kPlayOneShotDevRows[] = {
-        { 131596, 0x6DEEC2A7, 0x0F52E000, kPlayOneShotPattern, 0, 0, 0, 0x08D9CCC0 },
-        { 129402, 0x6499F129, 0x0F482000, kPlayOneShotPattern, 0, 0, 0, 0x08D896A0 },
-    };
-#endif
-
     // Distances in centimetres. Every enemy sound fades out within 50 m of the
     // listener, so past kStockRangeCm from the drone the game's own playback is
     // silent and nothing is heard twice.
@@ -123,10 +114,6 @@ void ResolveDroneEnemyEars(IPluginSelf* self, IPluginHookScanner* scanner)
 
     PluginScanRequest request = PluginMap::Request(DroneFields::Keys::EnemyOneShot,
         PLUGIN_MAP_PATTERN(kPlayOneShotPattern), PLUGIN_SCAN_FUNCTION_START, PLUGIN_SCAN_FLAG_OPTIONAL);
-#ifdef BD_DEV_ROWS
-    request.candidates = kPlayOneShotDevRows;
-    request.candidateCount = static_cast<uint32_t>(sizeof(kPlayOneShotDevRows) / sizeof(kPlayOneShotDevRows[0]));
-#endif
     g_playOneShot = reinterpret_cast<PlayOneShot_t>(scanner->Resolve(self, &request));
 }
 
