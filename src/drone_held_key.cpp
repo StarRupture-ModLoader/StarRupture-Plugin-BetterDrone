@@ -54,21 +54,5 @@ void HeldKey::OnEvent(EModKeyEvent event)
 bool HeldKey::Held(bool inDrone) const
 {
     const int vk = m_vk.load(std::memory_order_relaxed);
-
-    if (m_held.load(std::memory_order_relaxed))
-    {
-        // A release the loader never delivered (alt-tab, a modal, the typing
-        // gate) would leave the flag set. The physical state needs no focus,
-        // so a single key that is up clears it. A combo has no VK and keeps
-        // the flag alone.
-        if (vk == 0)
-            return true;
-        if (!KeyPhysicallyDown(vk))
-        {
-            m_held.store(false, std::memory_order_relaxed);
-            return false;
-        }
-    }
-
-    return inDrone && PolledKeyDown(vk);
+    return vk == 0 ? m_held.load(std::memory_order_relaxed) : inDrone && PolledKeyDown(vk);
 }

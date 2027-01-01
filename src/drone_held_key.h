@@ -2,10 +2,10 @@
 #include <plugin_interface.h>
 #include <atomic>
 
-// A key held to change how the drone flies (Boost, Slow). The loader's
-// keybind callback sets a flag; the tick also polls the key's VK, which is
-// the only way to see a bare modifier (the loader never dispatches those to a
-// keybind) and, for Boost, a key it does not own at all.
+// A key held to change how the drone flies (Boost, Slow). The tick polls the
+// key's VK, which is the only way to see a bare modifier (the loader never
+// dispatches those to a keybind) and, for Boost, a key it does not own at all.
+// A combo or an unlisted key has no VK and follows the keybind callback's flag.
 class HeldKey
 {
 public:
@@ -31,14 +31,14 @@ public:
     // The keybind callback's body.
     void OnEvent(EModKeyEvent event);
 
-    // Held now: the loader's flag (cleared when the polled key is up), or,
-    // in the drone and with the game in front, the polled key.
+    // Held now: the polled key while in the drone, or the callback's flag for
+    // a key without a VK.
     bool Held(bool inDrone) const;
 
 private:
     const char*                  m_label;
     const std::atomic<bool>&     m_inDrone;
-    mutable std::atomic<bool>    m_held{ false };
+    std::atomic<bool>            m_held{ false };
     std::atomic<int>             m_vk{ 0 };
     PluginKeybindCallback        m_callback = nullptr;
 

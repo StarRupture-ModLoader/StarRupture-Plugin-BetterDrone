@@ -34,6 +34,15 @@ namespace
         GetWindowThreadProcessId(fg, &fgProcessId);
         return fgProcessId == GetCurrentProcessId();
     }
+
+    bool KeyPhysicallyDown(int vk)
+    {
+        // GetAsyncKeyState reads the physical mouse buttons, the loader and the
+        // game the ones the player swapped in Windows.
+        if ((vk == VK_LBUTTON || vk == VK_RBUTTON) && GetSystemMetrics(SM_SWAPBUTTON))
+            vk = vk == VK_LBUTTON ? VK_RBUTTON : VK_LBUTTON;
+        return vk != 0 && (GetAsyncKeyState(vk) & 0x8000) != 0;
+    }
 }
 
 int KeyNameToVk(const char* name)
@@ -60,15 +69,6 @@ void ExtractBaseKey(const char* combo, char* outBuf, size_t outSize)
         base = lastPlus + 1;
 
     snprintf(outBuf, outSize, "%s", base);
-}
-
-bool KeyPhysicallyDown(int vk)
-{
-    // GetAsyncKeyState reads the physical mouse buttons, the loader and the
-    // game the ones the player swapped in Windows.
-    if ((vk == VK_LBUTTON || vk == VK_RBUTTON) && GetSystemMetrics(SM_SWAPBUTTON))
-        vk = vk == VK_LBUTTON ? VK_RBUTTON : VK_LBUTTON;
-    return vk != 0 && (GetAsyncKeyState(vk) & 0x8000) != 0;
 }
 
 bool FreshKeyPress(int vk, bool& wasDown)

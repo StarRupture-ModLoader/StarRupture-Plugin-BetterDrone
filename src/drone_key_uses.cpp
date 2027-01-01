@@ -3,6 +3,7 @@
 #include "drone_config.h"
 #include "drone_fields.h"
 #include "drone_interact.h"
+#include "drone_key_vk.h"
 #include "drone_ui.h"
 #include "plugin_helpers.h"
 
@@ -117,6 +118,30 @@ namespace
         uses.push_back({ combo, mode, description });
     }
 
+    // A held combination such as Shift+C is let go, and for the laser polled, by
+    // its bare key. When that key is declared only for another mode, the loader
+    // holds it back in the drone and the combination sticks or never works.
+    void AddBareKey(std::vector<Use>& uses, const char* combo, const char* description)
+    {
+        if (!std::strchr(combo, '+'))
+            return;
+
+        char bare[kKeyNameSize] = {};
+        ExtractBaseKey(combo, bare, sizeof(bare));
+
+        bool elsewhere = false;
+        for (const Use& use : uses)
+        {
+            if (_stricmp(use.combo.c_str(), bare) != 0)
+                continue;
+            if (use.mode == kModeDrone || use.mode == kModeAlways)
+                return;
+            elsewhere = true;
+        }
+        if (elsewhere)
+            Add(uses, bare, kModeDrone, description);
+    }
+
     unsigned FeatureBits()
     {
         namespace F = DroneFields::Features;
@@ -204,6 +229,14 @@ namespace
 
         if (F::EscPause.On() && s.escPause)
             Add(uses, "Escape", kModeDrone, "Opens the pause menu.");
+
+        if (F::Limits.On())
+        {
+            AddBareKey(uses, s.boostKey, "Part of the boost key combination.");
+            AddBareKey(uses, s.slowKey, "Part of the slow key combination.");
+        }
+        if (F::MiningLaser.On())
+            AddBareKey(uses, s.laserKey, "Part of the mining laser key combination.");
 
         return uses;
     }

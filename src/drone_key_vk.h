@@ -18,9 +18,6 @@ void ExtractBaseKey(const char* combo, char* outBuf, size_t outSize);
 // to a text field, and reads the key itself on a loader that cannot answer.
 bool PolledKeyDown(int vk);
 
-// The key itself, whatever window has focus and whoever the key belongs to.
-bool KeyPhysicallyDown(int vk);
-
 // True on the call where the key itself goes down in the game's window.
 // Called every tick with the caller's own `wasDown`, so a key that was already
 // down when it became the plugin's to read is not a fresh press.

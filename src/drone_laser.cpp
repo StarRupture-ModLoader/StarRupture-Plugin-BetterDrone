@@ -967,8 +967,8 @@ namespace
         }
         g_reloadInDrone = inDrone;
 
-        const bool down = inDrone && PolledKeyDown(g_reloadKey.vk);
-        return FreshKeyPress(g_reloadKey.vk, g_reloadDown) && down;
+        const bool fresh = FreshKeyPress(g_reloadKey.vk, g_reloadDown);
+        return fresh && inDrone && PolledKeyDown(g_reloadKey.vk);
     }
 
     // ---- the tick -------------------------------------------------------------

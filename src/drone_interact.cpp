@@ -611,8 +611,9 @@ namespace
         }
         g_holdInDrone = inDrone;
 
+        const bool fresh   = FreshKeyPress(g_holdKey.vk, g_holdDown);
         const bool down    = inDrone && PolledKeyDown(g_holdKey.vk) && !OverlayOpen();
-        const bool pressed = FreshKeyPress(g_holdKey.vk, g_holdDown) && down;
+        const bool pressed = fresh && down;
 
         if (!down)
         {
